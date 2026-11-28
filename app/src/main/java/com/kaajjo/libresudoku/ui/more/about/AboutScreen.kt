@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.kaajjo.libresudoku.BuildConfig
 import com.kaajjo.libresudoku.R
 import com.kaajjo.libresudoku.core.GITHUB_REPOSITORY
+import com.kaajjo.libresudoku.core.PRIVACY_POLICY
 import com.kaajjo.libresudoku.core.UPSTREAM_REPOSITORY
 import com.kaajjo.libresudoku.core.WEBLATE_ENGAGE
 import com.kaajjo.libresudoku.destinations.AboutLibrariesScreenDestination
@@ -151,6 +153,12 @@ fun AboutScreen(
                     subtitle = stringResource(R.string.about_based_on_credit),
                     icon = ImageVector.vectorResource(R.drawable.ic_github_24dp),
                     onClick = { uriHandler.openUri(UPSTREAM_REPOSITORY) }
+                )
+                AboutSectionBox(
+                    title = stringResource(R.string.about_privacy),
+                    subtitle = stringResource(R.string.about_privacy_subtitle),
+                    icon = Icons.Outlined.Lock,
+                    onClick = { uriHandler.openUri(PRIVACY_POLICY) }
                 )
                 AboutSectionBox(
                     title = stringResource(R.string.libraries_licenses),

@@ -26,15 +26,16 @@ data class BackupData(
 ) {
     companion object {
         /**
-         * Regex for auto backups
+         * Regex for auto backups. Also matches the old LibreSudoku prefix, so
+         * auto backups made before the rename are still found and rotated.
          */
-        val regexAuto = """LibreSudoku-AutoBackup-\d+-\d+-\d+--\d+-\d+-\d+.json""".toRegex()
+        val regexAuto = """(KillerInk|LibreSudoku)-AutoBackup-\d+-\d+-\d+--\d+-\d+-\d+.json""".toRegex()
 
         /**
          * Filename for manual backups
          */
         val nameManual: String
-            get() = "LibreSudoku-Backup-${
+            get() = "KillerInk-Backup-${
                 ZonedDateTime.now()
                     .format(DateTimeFormatter.ofPattern("yyyy-MM-dd--HH-mm-ss"))
 
@@ -44,7 +45,7 @@ data class BackupData(
          * Filename for auto backups
          */
         val nameAuto: String
-            get() = "LibreSudoku-AutoBackup-${
+            get() = "KillerInk-AutoBackup-${
             ZonedDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd--HH-mm-ss"))
         }"
