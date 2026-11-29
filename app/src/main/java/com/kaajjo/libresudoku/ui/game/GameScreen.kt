@@ -498,6 +498,7 @@ private fun GameScreenBody(
                                 records = uiState.allRecords,
                                 timeText = uiState.timeText,
                                 felt = uiState.felt,
+                                ratingBand = uiState.ratingBand,
                                 onFeltSelected = { onEvent(GameUiEvent.SetFelt(it)) }
                             )
                         }
