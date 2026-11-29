@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.core.generator.killer.KillerBand
 import com.kaajjo.libresudoku.core.Cell
 import com.kaajjo.libresudoku.core.Note
 import com.kaajjo.libresudoku.core.PreferencesConstants
@@ -403,6 +404,9 @@ class GameViewModel @Inject constructor(
                         isLoading = false,
                         gameType = entity.type,
                         gameDifficulty = entity.difficulty,
+                        ratingBand = KillerBand.band(
+                            entity.type.size * entity.type.size, entity.difficulty, entity.ratingMetadata
+                        ),
                         gameBoard = restoredBoard,
                         solvedBoard = solved,
                         cages = entity.killerCages?.let(parser::parseKillerSudokuCages) ?: emptyList(),
@@ -634,6 +638,7 @@ class GameViewModel @Inject constructor(
         _uiState.update {
             GameUiState(
                 isLoading = false, settings = it.settings, gameType = it.gameType, gameDifficulty = it.gameDifficulty,
+                ratingBand = it.ratingBand,
                 gameBoard = board, solvedBoard = it.solvedBoard, cages = it.cages,
                 remainingUsesList = countRemainingUses(board), timeText = duration.toFormattedString(),
                 allRecords = it.allRecords, renderNotes = it.renderNotes, aidUse = it.aidUse

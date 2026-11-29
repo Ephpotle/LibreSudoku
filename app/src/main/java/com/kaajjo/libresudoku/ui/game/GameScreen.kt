@@ -111,6 +111,12 @@ import com.kaajjo.libresudoku.ui.onboarding.FirstGameDialog
 import com.kaajjo.libresudoku.ui.util.ReverseArrangement
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import com.kaajjo.libresudoku.ui.components.OurRatingSheetContent
+import com.kaajjo.libresudoku.ui.components.RatingMarks
 
 @Destination(
     style = AnimatedNavigation::class,
@@ -234,6 +240,14 @@ private fun GameScreenBody(
     // a game loaded with earlier mistakes does not flash
     var seenMistakes by remember { mutableStateOf<Int?>(null) }
     var mistakeFlash by remember { mutableStateOf(false) }
+    // "Our rating" sheet: a glance, so it neither pauses the timer nor blocks the board for long
+    var showRatingSheet by remember { mutableStateOf(false) }
+    val sheetBand = uiState.ratingBand
+    if (showRatingSheet && sheetBand != null) {
+        ModalBottomSheet(onDismissRequest = { showRatingSheet = false }) {
+            OurRatingSheetContent(band = sheetBand)
+        }
+    }
     LaunchedEffect(uiState.mistakesCount, uiState.isLoading) {
         if (uiState.isLoading) return@LaunchedEffect
         val seen = seenMistakes
@@ -366,19 +380,37 @@ private fun GameScreenBody(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    val band = uiState.ratingBand
+                    val marks: (@Composable () -> Unit)? = band?.let { b ->
+                        @Composable { RatingMarks(band = b, modifier = Modifier.padding(start = 2.dp)) }
+                    }
                     TopBoardSection(
                         text = stringResource(uiState.gameDifficulty.resName),
-                        icon = Icons.Rounded.LocalFireDepartment
+                        icon = Icons.Rounded.LocalFireDepartment,
+                        trailing = marks,
+                        onClick = if (band != null) ({ showRatingSheet = true }) else null
                     )
                     if (settings.mistakesLimit && settings.mistakesMethod != 0) {
+                        val mistakesText = stringResource(
+                            R.string.mistakes_number_out_of,
+                            uiState.mistakesCount,
+                            PreferencesConstants.MISTAKES_LIMIT
+                        )
+                        // on narrow phones the word does not fit beside the level and timer; the icon carries it
+                        val narrow = LocalConfiguration.current.screenWidthDp < 380
                         TopBoardSection(
-                            text = stringResource(
-                                R.string.mistakes_number_out_of,
-                                uiState.mistakesCount,
-                                PreferencesConstants.MISTAKES_LIMIT
-                            ),
+                            text = if (narrow) {
+                                stringResource(
+                                    R.string.mistakes_number_out_of_short,
+                                    uiState.mistakesCount,
+                                    PreferencesConstants.MISTAKES_LIMIT
+                                )
+                            } else {
+                                mistakesText
+                            },
                             icon = Icons.Rounded.Close,
-                            emphasized = mistakeFlash
+                            emphasized = mistakeFlash,
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = mistakesText }
                         )
                     }
                     AnimatedVisibility(visible = settings.timerEnabled || uiState.endGame) {
@@ -658,7 +690,9 @@ fun TopBoardSection(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     emphasized: Boolean = false,
-    tabularDigits: Boolean = false
+    tabularDigits: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val containerColor by animateColorAsState(
@@ -670,12 +704,7 @@ fun TopBoardSection(
         targetValue = if (emphasized) colorScheme.error else colorScheme.onSurfaceVariant,
         label = "Info pill content"
     )
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = containerColor,
-        contentColor = contentColor
-    ) {
+    val content: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -690,11 +719,33 @@ fun TopBoardSection(
             }
             Text(
                 text = text,
+                maxLines = 1,
+                softWrap = false,
                 style = MaterialTheme.typography.labelLarge.let {
                     if (tabularDigits) it.copy(fontFeatureSettings = "tnum") else it
                 }
             )
+            trailing?.invoke()
         }
+    }
+    if (onClick != null) {
+        // a 32dp pill still gets a full touch target
+        Surface(
+            onClick = onClick,
+            modifier = modifier.minimumInteractiveComponentSize(),
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = contentColor,
+            content = content
+        )
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = contentColor,
+            content = content
+        )
     }
 }
 

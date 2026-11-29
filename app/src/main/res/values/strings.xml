@@ -114,6 +114,12 @@
     <string name="action_exit">Exit</string>
     <string name="action_stay">Stay</string>
     <string name="mistakes_number_out_of">Mistakes %1$d/%2$d</string>
+    <string name="mistakes_number_out_of_short" translatable="false">%1$d/%2$d</string>
+    <string name="our_rating">Our rating</string>
+    <string name="our_rating_of_five">%1$d of 5</string>
+    <string name="our_rating_description">Our rating %1$d of 5</string>
+    <string name="our_rating_body">How much work our solver needed to finish this puzzle, from 1 to 5. It is not yet based on how players did.</string>
+    <string name="our_rating_note">Rated when the puzzle was made. Only Extreme puzzles get a rating.</string>
     <string name="reset_game_text">Want to reset the current puzzle?</string>
     <string name="give_up_text">Do you want to give up? If you give up, you will be able to see the final solution</string>
     <string name="game_completed">Game completed</string>

@@ -61,6 +61,8 @@ data class GameUiState(
     val settings: GameSettings = GameSettings(),
     val gameType: GameType = GameType.Unspecified,
     val gameDifficulty: GameDifficulty = GameDifficulty.Unspecified,
+    /** "Our rating" band 1-5 of an Extreme killer, null when it has none. */
+    val ratingBand: Int? = null,
     val gameBoard: List<List<Cell>> = List(9) { row -> List(9) { col -> Cell(row, col) } },
     val solvedBoard: List<List<Cell>> = emptyList(),
     val cages: List<Cage> = emptyList(),
