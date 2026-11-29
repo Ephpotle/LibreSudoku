@@ -79,6 +79,10 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.sqrt
 import kotlin.time.toKotlinDuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.kaajjo.libresudoku.core.generator.killer.KillerBand
+import com.kaajjo.libresudoku.ui.components.RatingMarks
 
 @Destination(style = AnimatedNavigation::class)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -163,7 +167,12 @@ fun GamesHistoryScreen(
                                 navigator.navigate(SavedGameScreenDestination(gameUid = game.first.uid))
                             },
                             dateTimeFormatter = AppSettingsManager.dateFormat(dateFormat),
-                            date = game.first.startedAt
+                            date = game.first.startedAt,
+                            ratingBand = KillerBand.band(
+                                game.second.type.size * game.second.type.size,
+                                game.second.difficulty,
+                                game.second.ratingMetadata
+                            )
                         )
                         if (index < filteredAndSortedBoards.size - 1) {
                             HorizontalDivider(
@@ -306,7 +315,8 @@ fun SudokuHistoryItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = { },
     dateTimeFormatter: DateTimeFormatter,
-    date: ZonedDateTime?
+    date: ZonedDateTime?,
+    ratingBand: Int? = null
 ) {
     Box(
         modifier = modifier
@@ -334,7 +344,14 @@ fun SudokuHistoryItem(
                     .padding(horizontal = 12.dp)
             ) {
                 Column {
-                    Text("$difficulty $type")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("$difficulty $type")
+                        if (ratingBand != null) {
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                                RatingMarks(band = ratingBand, modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
                     Text(
                         text = stringResource(
                             R.string.history_item_time,

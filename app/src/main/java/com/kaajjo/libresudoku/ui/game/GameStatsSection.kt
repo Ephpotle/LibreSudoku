@@ -37,6 +37,7 @@ import com.kaajjo.libresudoku.core.utils.toFormattedString
 import com.kaajjo.libresudoku.data.database.model.FeltDifficulty
 import com.kaajjo.libresudoku.data.database.model.Record
 import kotlin.time.toKotlinDuration
+import com.kaajjo.libresudoku.ui.components.RatingMarks
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,7 +54,8 @@ fun AfterGameStats(
     timeText: String,
     modifier: Modifier = Modifier,
     felt: String? = null,
-    onFeltSelected: ((String) -> Unit)? = null
+    onFeltSelected: ((String) -> Unit)? = null,
+    ratingBand: Int? = null
 ) {
     Column(modifier) {
         Text(
@@ -137,13 +139,18 @@ fun AfterGameStats(
         ) {
             StatBoxWithBottomPadding(
                 text = {
-                    Text(
-                        "${stringResource(difficulty.resName)} ${
-                            stringResource(
-                                type.resName
-                            )
-                        }"
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${stringResource(difficulty.resName)} ${
+                                stringResource(
+                                    type.resName
+                                )
+                            }"
+                        )
+                        if (ratingBand != null) {
+                            RatingMarks(band = ratingBand, dot = 6.dp, gap = 3.dp, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
                 },
                 icon = { Icon(Icons.Rounded.Grade, contentDescription = null) }
             )
