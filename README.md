@@ -1,39 +1,23 @@
+# Killer Ink
 
-<div align="center">
+Hard killer sudoku for Android, where every puzzle can be solved by pure logic, with no guessing.
 
-# Libre-Sudoku
-<div>
-  <img src="https://m3-markdown-badges.vercel.app/stars/4/2/kaajjo/libresudoku">
-  <img src="https://m3-markdown-badges.vercel.app/issues/4/2/kaajjo/libresudoku">
-</div>
-<div>
-  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Android/android1.svg">
-  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Kotlin/kotlin1.svg">
-  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Weblate/weblate1.svg">
-  <img src="https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceGPLv3/licencegplv31.svg">
-</div>
+Killer Ink is a fork of [LibreSudoku](https://github.com/kaajjo/LibreSudoku) by kaajjo. It keeps
+LibreSudoku's GPL-3.0 license and builds on its app. This fork focuses on killer sudoku:
 
+- Puzzles are generated on the phone and checked by a step-by-step logical solver, so each one
+  has a single solution you can reach without trial and error.
+- Levels from Easy to Extreme come from the techniques a puzzle needs. Extreme puzzles have no
+  one-cell cages, so no digit is given.
+- Hints are off by default.
+- No ads, no account, no tracking. Games and statistics stay on your phone
+  ([privacy policy](PRIVACY.md)).
 
-<div>
-  <a href="https://f-droid.org/en/packages/com.kaajjo.libresudoku/">
-    <img src="https://f-droid.org/badge/get-it-on.png" height="100">
-  </a>
-  <a href="https://www.openapk.net/libresudoku/com.kaajjo.libresudoku/">
-    <img src="https://www.openapk.net/images/openapk-badge.png" height=100>
-  </a>
-  <a href="https://www.androidfreeware.net/download-libresudoku-apk.html">
-    <img src="https://www.androidfreeware.net/images/androidfreeware-badge.png" height=100>
-  </a>
-  <a href="https://www.rustore.ru/catalog/app/com.kaajjo.libresudoku">
-    <img src="https://www.rustore.ru/help/icons/logo-color-dark.svg" height=90>
-</div>
+Questions and bug reports: [issues](https://github.com/Ephpotle/LibreSudoku/issues).
 
-[![F-Droid](https://img.shields.io/f-droid/v/com.kaajjo.libresudoku?color=green&label=F-Droid&logo=f-droid)](https://f-droid.org/en/packages/com.kaajjo.libresudoku)
-[![GitHub Latest Release](https://img.shields.io/github/v/release/kaajjo/libre-sudoku?label=Release&logo=GitHub)](https://github.com/kaajjo/Libre-Sudoku/releases/latest)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/kaajjo/libresudoku/total?style=flat&logo=GitHub&logoColor=FFFFFF&label=Downloads&link=https%3A%2F%2Fgithub.com%2Fkaajjo%2FLibre-Sudoku%2Freleases)
-[![Translation status](https://hosted.weblate.org/widgets/libresudoku/-/svg-badge.svg)](https://hosted.weblate.org/engage/libresudoku/)
+---
 
-</div>
+The rest of this page is LibreSudoku's original README, kept for credit and reference.
 
 ![LibreSudoku Banner](https://github.com/kaajjo/Libre-Sudoku/assets/87094439/20b710de-4074-4e2e-8b94-04b55507874f")
 Open Source sudoku application designed to be as user friendly and customizable as possible \
