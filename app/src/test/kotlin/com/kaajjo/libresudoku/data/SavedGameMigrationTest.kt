@@ -72,7 +72,7 @@ class SavedGameMigrationTest {
     fun `a version 7 database opens with the current schema and keeps its games`() = runBlocking {
         val db = Room.databaseBuilder(context, AppDatabase::class.java, DATABASE_NAME)
             .addMigrations(AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9,
-                AppDatabase.MIGRATION_9_10)
+                AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11)
             .allowMainThreadQueries()
             .build()
             .also { database = it }
@@ -92,13 +92,16 @@ class SavedGameMigrationTest {
         assertNull(old.appVersionCode)
         assertNull(old.felt)
         assertNull(old.activeSeconds)
+        assertNull(old.moveLog)
 
-        db.savedGameDao().update(old.copy(hintsUsed = 1, endReason = GameEndReason.GAVE_UP, felt = FeltDifficulty.HARDER, activeSeconds = 25L))
+        db.savedGameDao().update(old.copy(hintsUsed = 1, endReason = GameEndReason.GAVE_UP, felt = FeltDifficulty.HARDER, activeSeconds = 25L,
+            moveLog = "1;"))
         val updated = db.savedGameDao().get(7)!!
         assertEquals(1, updated.hintsUsed)
         assertEquals(GameEndReason.GAVE_UP, updated.endReason)
         assertEquals(FeltDifficulty.HARDER, updated.felt)
         assertEquals(25L, updated.activeSeconds)
+        assertEquals("1;", updated.moveLog)
         assertEquals(30L, updated.timer.seconds)
     }
 

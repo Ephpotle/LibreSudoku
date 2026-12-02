@@ -585,6 +585,90 @@ class GameViewModelTest {
     }
 
     @Test
+    fun `moves are logged with their time and source`() = runGameTest {
+        val viewModel = loadedGame()
+        advanceTimeBy(12_300)
+        runCurrent()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 1))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Note))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(4))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(3))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Note))
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(6))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Undo))
+        runCurrent()
+
+        val log = persistedGame!!.moveLog!!
+        assertEquals(
+            "1;T p +1=4;T p +1=3;T p v0=6;T u v0=0;",
+            log.replace(Regex("""\d+ \d+ (?=[a-zA-Z] )"""), "T ")
+        )
+        // Active and timer tenths, both about 12.3 s: no idle time yet.
+        val (active, timer) = log.split(';')[1].split(' ').take(2).map { it.toInt() }
+        assertTrue(active in 122..124)
+        assertEquals(active, timer)
+    }
+
+    @Test
+    fun `a digit placed over notes logs the notes it cleared`() = runGameTest {
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 1))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Note))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(3))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Note))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(3))
+        runCurrent()
+
+        assertTrue(persistedGame!!.moveLog!!.endsWith(" p v1=3 -1=3;"))
+    }
+
+    @Test
+    fun `selecting cells and pausing log nothing`() = runGameTest {
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.TogglePause)
+        viewModel.sendEvent(GameUiEvent.TogglePause)
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 1))
+        runCurrent()
+
+        assertEquals(MoveLog.START, persistedGame!!.moveLog)
+    }
+
+    @Test
+    fun `the log continues from a saved game`() = runGameTest {
+        persistedGame = SavedGame(
+            uid = BOARD_ID, currentBoard = "5" + "0" + SOLUTION.drop(2), notes = "",
+            timer = java.time.Duration.ofSeconds(60), activeSeconds = 50, moveLog = "1;500 600 p v0=5;"
+        )
+        val viewModel = loadedGame(playedBefore = true)
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Remove))
+        runCurrent()
+
+        assertEquals("1;500 600 p v0=5;500 600 p v0=0;", persistedGame!!.moveLog)
+    }
+
+    @Test
+    fun `a game with moves from before the log stays unlogged until it is restarted`() = runGameTest {
+        persistedGame = SavedGame(
+            uid = BOARD_ID, currentBoard = "5" + "0" + SOLUTION.drop(2), notes = "",
+            timer = java.time.Duration.ofSeconds(60)
+        )
+        val viewModel = loadedGame(playedBefore = true)
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 1))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(4))
+        runCurrent()
+        assertNull(persistedGame!!.moveLog)
+
+        viewModel.sendEvent(GameUiEvent.ShowRestartDialog)
+        viewModel.sendEvent(GameUiEvent.ConfirmRestart)
+        runCurrent()
+        assertTrue(persistedGame!!.moveLog!!.startsWith("1;"))
+        assertTrue(persistedGame!!.moveLog!!.contains(" R v0=0 v1=0;"))
+    }
+
+    @Test
     fun `a clean game is saved as unassisted with its end reason`() = runGameTest {
         stubSettings(GameSettings(inputMethod = 0, remainingUse = false, mistakesMethod = 0))
         coEvery { boardRepository.get(BOARD_ID) } returns board(emptyCells = 1)
