@@ -56,6 +56,11 @@ data class SavedGame(
      * so time with the phone put down is left out. NULL when unknown: the game was started before this column existed.
      */
     @ColumnInfo(name = "active_seconds") val activeSeconds: Long? = null,
+    /**
+     * Every change to digits and notes with its time, for replaying the player's own games afterwards; see
+     * [com.kaajjo.libresudoku.ui.game.MoveLog]. NULL when unknown: the game had moves before this column existed.
+     */
+    @ColumnInfo(name = "move_log") val moveLog: String? = null,
 ) {
     companion object {
         /** Minutes without any input after which the timer still runs but active time stops counting. */

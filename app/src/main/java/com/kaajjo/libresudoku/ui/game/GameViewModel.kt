@@ -91,6 +91,8 @@ class GameViewModel @Inject constructor(
     // Thinking time: timer ticks within SavedGame.ACTIVE_WINDOW_MINUTES of the last input. Null when unknown.
     private var activeDuration: Duration? = Duration.ZERO
     private var sinceLastInput = Duration.ZERO
+    // Replayable record of the game (see MoveLog). Null when the game had moves before it was recorded.
+    private var moveLog: String? = MoveLog.START
     private var timerJob: Job? = null
     private var hintJob: Job? = null
     private var loadJob: Job? = null
@@ -105,6 +107,7 @@ class GameViewModel @Inject constructor(
         val state: GameUiState,
         val duration: Duration,
         val activeDuration: Duration?,
+        val moveLog: String?,
         val recordCompletion: Boolean,
         val completed: CompletableDeferred<Unit> = CompletableDeferred()
     )
@@ -203,6 +206,7 @@ class GameViewModel @Inject constructor(
             is GameUiEvent.SetFelt -> setFelt(event.felt)
         }
 
+        recordMove(previous, event)
         onGameStateChanged(previous)
     }
 
@@ -353,6 +357,30 @@ class GameViewModel @Inject constructor(
         produceSideEffect(GameUiSideEffect.CopyBoard(board))
     }
 
+    private fun recordMove(previous: GameUiState, event: GameUiEvent) {
+        val log = moveLog ?: return
+        if (previous.isLoading || previous.loadError || previous.endGame) return
+        val source = when (event) {
+            is GameUiEvent.ToolbarClicked -> when (event.item) {
+                ToolBarItem.Undo -> MoveLog.Source.UNDO
+                ToolBarItem.Redo -> MoveLog.Source.REDO
+                ToolBarItem.Hint -> MoveLog.Source.HINT
+                else -> MoveLog.Source.PLAYER
+            }
+            is GameUiEvent.CellTapped, is GameUiEvent.NumberTapped -> MoveLog.Source.PLAYER
+            GameUiEvent.ApplyAdvancedHint -> MoveLog.Source.ADVANCED_HINT
+            GameUiEvent.ComputeNotes -> MoveLog.Source.COMPUTED_NOTES
+            GameUiEvent.ClearNotes -> MoveLog.Source.CLEAR_NOTES
+            GameUiEvent.ConfirmRestart -> MoveLog.Source.RESTART
+            GameUiEvent.TryAgainAfterMistake -> MoveLog.Source.TRY_AGAIN
+            else -> MoveLog.Source.OTHER
+        }
+        val entry = MoveLog.entry(
+            activeDuration, duration, source, previous.gameBoard, previous.notes, state.gameBoard, state.notes
+        ) ?: return
+        moveLog = log + entry
+    }
+
     private fun onGameStateChanged(previous: GameUiState) {
         if (previous.gameBoard != state.gameBoard || previous.notes != state.notes) {
             cancelAdvancedHint()
@@ -399,6 +427,15 @@ class GameViewModel @Inject constructor(
                 duration = saved?.timer?.toKotlinDuration() ?: Duration.ZERO
                 activeDuration = if (saved == null) Duration.ZERO else saved.activeSeconds?.seconds
                 sinceLastInput = Duration.ZERO
+                val restoredNotes = saved?.let { game -> parser.parseNotes(game.notes) } ?: emptyList()
+                val untouched = restoredNotes.isEmpty() && restoredBoard.flatten().map { it.value } == initial.flatten().map { it.value }
+                moveLog = when {
+                    saved == null -> MoveLog.START
+                    saved.moveLog != null -> saved.moveLog
+                    // A game from before the log with no moves yet can still be recorded in full.
+                    untouched && !saved.completed -> MoveLog.START
+                    else -> null
+                }
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -410,7 +447,7 @@ class GameViewModel @Inject constructor(
                         gameBoard = restoredBoard,
                         solvedBoard = solved,
                         cages = entity.killerCages?.let(parser::parseKillerSudokuCages) ?: emptyList(),
-                        notes = saved?.let { game -> parser.parseNotes(game.notes) } ?: emptyList(),
+                        notes = restoredNotes,
                         timeText = duration.toFormattedString(),
                         mistakesCount = saved?.mistakes ?: 0,
                         endGame = saved?.completed == true,
@@ -634,6 +671,8 @@ class GameViewModel @Inject constructor(
             activeDuration = Duration.ZERO
         }
         overrideInputMethodDF = false
+        // From a restart on the whole game is known, even when its earlier moves were not recorded.
+        if (moveLog == null) moveLog = MoveLog.START
         val board = initialBoard.copyCells()
         _uiState.update {
             GameUiState(
@@ -707,7 +746,7 @@ class GameViewModel @Inject constructor(
     private fun queueSave(recordCompletion: Boolean = false): CompletableDeferred<Unit>? {
         val entity = boardEntity ?: return null
         if (state.isLoading || state.loadError) return null
-        val request = SaveRequest(entity, state, duration, activeDuration, recordCompletion)
+        val request = SaveRequest(entity, state, duration, activeDuration, moveLog, recordCompletion)
         return if (saves.trySend(request).isSuccess) request.completed else null
     }
 
@@ -739,6 +778,7 @@ class GameViewModel @Inject constructor(
             endReason = snapshot.endReason,
             felt = snapshot.felt,
             activeSeconds = request.activeDuration?.inWholeSeconds,
+            moveLog = request.moveLog,
             appVersionCode = if (aid == null) existing?.appVersionCode else existing?.appVersionCode ?: BuildConfig.VERSION_CODE
         )
         if (existing == null) savedGameRepository.insert(saved) else savedGameRepository.update(saved)
